@@ -89,25 +89,29 @@ const CATEGORIES: Category[] = [
       {
         id: "single_mom",
         label: "Slobodná matka",
-        description: "Má dieťa/deti z predchádzajúceho vzťahu bez otca v domácnosti.",
+        description:
+          "Z pohľadu TRP ide o 'cuckoldry' v širšom zmysle – muž investuje zdroje, čas a energiu do potomstva iného muža, ktorý pravdepodobne predstavoval ženinu 'Alfa' voľbu. Slobodná matka je vždy emocionálne a legálne prepojená s minulosťou, čo znižuje jej schopnosť plne sa oddať novému partnerovi a rešpektovať jeho vedenie (Frame). (Richard Cooper – The Unplugged Alpha)",
         weight: 15,
       },
       {
         id: "high_count",
         label: "Vysoký počet sexuálnych partnerov (10+)",
-        description: "Má za sebou značnú promisknú minulosť – znížená schopnosť pair-bondingu.",
+        description:
+          "Teoria: nadmerné uvoľňovanie oxytocínu s veľkým počtom partnerov 'otupuje' ženský mechanizmus pripútania sa (pair-bonding), čo vedie k chronickej nespokojnosti v neskorších monogamných vzťahoch. Žena s vysokým počtom partnerov je vnímaná ako osoba s nižšou disciplínou, vyšším sklonom k hľadaniu neustálej novosti a zníženou schopnosťou hlbokej emocionálnej väzby.",
         weight: 15,
       },
       {
         id: "feminist",
         label: "Radikálna feministická ideológia",
-        description: "Silne sa identifikuje s feminizmom, neprijíma tradičné rodové roly.",
+        description:
+          "Feminizmus je v manosfére interpretovaný ako politická stratégia na maximalizáciu ženskej hypergamie pri súčasnom potlačení mužských práv. Žena silne identifikujúca sa s týmto hnutím je vnímaná ako rebelujúca proti mužskej autorite, náchylná na neustály boj o moc a pripravená zneužiť sociálny a právny systém proti mužovi v momente, keď sa hypergamná dynamika zmení v jej neprospech.",
         weight: 15,
       },
       {
         id: "false_accusations",
         label: "História falošných obvinení alebo právnej agresivity",
-        description: "V minulosti zneužívala obvinenia alebo právny systém voči partnerom.",
+        description:
+          "V ére MeToo je akýkoľvek náznak zneužívania obvinení voči predchádzajúcim partnerom vnímaný ako existenčná hrozba. Indikuje ochotu ženy zničiť mužovu reputáciu, kariéru a sociálny status v záujme vlastného zisku alebo pomsty, čo predstavuje neprijateľné riziko s trvalými následkami. (Zdroj: The Rational Male – Rollo Tomassi)",
         weight: 15,
       },
     ],
@@ -124,25 +128,36 @@ const CATEGORIES: Category[] = [
       {
         id: "daddy_issues",
         label: "Nestabilné otcovské vzory (Daddy Issues)",
-        description: "Absentujúci alebo toxický otec v detstve; neustála potreba mužskej validácie.",
+        description:
+          "Absencia otca alebo toxický vzťah s ním v detstve je koreňom väčšiny dysfunkčných správaní. Bez stabilnej mužskej autority v ranom veku si žena vyvíja buď prehnanú potrebu mužskej validácie (prejavujúcu sa promiskuitou), alebo hlbokú nedôveru k mužom, čo vedie k systematickému sabotovaniu vzťahov – nevedomej autodeštrukcii toho, čo jej chýbalo.",
         weight: 8,
       },
       {
         id: "pathological_lying",
-        label: "Patologické klamstvo a manipulácia",
-        description: "Chronicky klame o dôležitých aspektoch života – financiách, minulosti, vzťahoch.",
+        label: "Patologické klamstvo a manipulácia (Machiavellianism)",
+        description:
+          "Červená pilulka vníma ženskú komunikáciu ako prirodzene nepriamu, no chronické klamstvo o dôležitých aspektoch života (financie, minulosť, vzťahy, počet partnerov) je signálom, že žena nie je schopná úprimnosti, ktorá je základom stabilného zväzku. Machiavelistické správanie zahŕňa cielené zavádzanie, selektívnu pravdu a manipulatívne framing skutočnosti.",
         weight: 8,
       },
       {
         id: "bpd_narcissism",
-        label: "Znaky BPD / narcizmu (love-bombing, gaslighting)",
-        description: "Extrémna intenzita na začiatku, spochybňovanie reality partnera, hra obete.",
+        label: "Znaky BPD / narcizmu (love-bombing, gaslighting, hra obete)",
+        description:
+          "Tri kľúčové indikátory narcistického cyklu zneužívania: (1) Love-bombing – extrémna intenzita náklonnosti na začiatku, ktorá má muža citovo pripútať pred akýmkoľvek hlbším poznaním; (2) Gaslighting – systematické spochybňovanie mužovej reality a pamäte ('To si si vymyslel', 'Preháňaš'); (3) Hranie obete – neustále vykresľovanie sa ako obeť okolností, šialených ex a nespravodlivého sveta.",
         weight: 8,
       },
       {
         id: "orbiters",
         label: "Udržiava ex-partnerov a mužských orbitérov",
-        description: "Odmieta vymazať čísla bývalých, aktívne si udržiava záložné plány.",
+        description:
+          "Udržiavanie siete mužských 'priateľov', ktorí sú v skutočnosti čakateľmi na sexuálnu príležitosť (Beta orbiters), je prejav hlbokého nedostatku rešpektu voči partnerovi. Žena, ktorá odmieta vymazať čísla bývalých alebo s nimi zostáva v pravidelnom kontakte, si aktívne udržiava záložné plány (hypergamné poistenie), čo je v priamom rozpore s integritou monogamného vzťahu.",
+        weight: 8,
+      },
+      {
+        id: "anti_frame",
+        label: "Odmietanie mužskej autority – boj o Frame",
+        description:
+          "Frame (rámec) je psychologická realita, v ktorej sa vzťah odvíja. Žena, ktorá neustále spochybňuje mužove rozhodnutia, podkopáva jeho autoritu pred deťmi/ostatnými, vyžaduje zdôvodnenie každého jeho konania alebo otvorene odmietá jeho vedenie, signalizuje, že vzťah bude permanentným bojom o moc. Podľa TRP muž, ktorý stratí Frame, stratil vzťah – žena rešpektuje len muža, ktorého Frame ovládnuť nedokáže.",
         weight: 8,
       },
     ],
@@ -159,25 +174,36 @@ const CATEGORIES: Category[] = [
       {
         id: "party_lifestyle",
         label: "Párty životný štýl po 25. roku / drogy a alkohol",
-        description: "Pravidelné párty, nadmerný alkohol alebo drogy – nízka sebaregulácia.",
+        description:
+          "Párty životný štýl po 25. roku je vnímaný ako neochota dozrieť a prijať zodpovednosť. Alkohol a drogy znižujú zábrany a zvyšujú pravdepodobnosť impulzívneho hypergamného správania vedúceho k nevere. Pre muža hľadajúceho stabilitu je 'párty dievča' investícia s nulovou návratnosťou – energia a zdroje vložené do tohto vzťahu generujú len nestabilitu.",
         weight: 5,
       },
       {
         id: "social_media",
         label: "Závislosť na validácii zo sociálnych sietí",
-        description: "Pravidelne zverejňuje vyzývavé fotky, hľadá pozornosť od cudzích mužov online.",
+        description:
+          "Pravidelné zverejňovanie vyzývavých fotografií a hľadanie pozornosti od cudzích mužov na Instagrame/TikToku je moderným varovným signálom. Svedčí o tom, že validácia od partnera jej nestačí, čo ju robí chronicky nespokojnou a náchylnou na 'upgrade', ak sa v jej digitálnom dosahu objaví muž s vyšším statusom alebo väčším follower count. Profil s vyzývavými fotkami pri aktívnom vzťahu = digitálne kurvenie.",
         weight: 5,
       },
       {
         id: "drama_queen",
         label: "Časté emocionálne výbuchy / Drama Queen",
-        description: "Premieňa drobnosti na krízy; nezvláda emócie bez scén a hádok.",
+        description:
+          "Záchvaty hnevu, plaču alebo hystérie kvôli malichernostiam sú prejavom sociálnej immaturity a neschopnosti regulovať emócie. Drama queen premení každú drobnosť na existenčnú krízu, čím odčerpáva mužovu mentálnu energiu, ktorú by mal venovať svojmu poslaniu. Digitálny ekvivalent: profil s frázou 'No drama' takmer vždy patrí človeku, ktorý je centrom každej drámy a obviňuje z nej iných.",
         weight: 5,
       },
       {
         id: "sex_work",
         label: "História v sexbiznise alebo ako Sugar Baby",
-        description: "OnlyFans, striptíz, eskort – komodifikácia sexuality v minulosti.",
+        description:
+          "Minulosť spojená s komodifikáciou sexuality (OnlyFans, striptíz, eskort, sugar dating) je vnímaná ako trvalá deformácia vnímania vzťahov. Ženy s touto históriou majú tendenciu vnímať mužov výhradne cez prizmu finančného a statusového zisku, pričom autentická emocionálna väzba nepodmienená materiálnym plnením je pre ne ťažko dosiahnuteľná.",
+        weight: 5,
+      },
+      {
+        id: "argumentativeness",
+        label: "Argumentatívnosť a skrytá agresivita / neúcta k mužom",
+        description:
+          "Fráza 'Fluent in sarcasm' v zoznamovacom profile je podľa TRP kódovaný signál skrytej agresivity a neúcty k mužom. Žena, ktorá potrebuje mať vždy posledné slovo, používa sarkazmus ako zbraň, alebo si myslí, že urážky maskované humorom sú v poriadku, nikdy plne neprijme mužskú perspektívu ani vedenie. Verbálna dominancia je prejavom Frame boja v mikro-úrovni každodennej komunikácie.",
         weight: 5,
       },
     ],
@@ -194,25 +220,29 @@ const CATEGORIES: Category[] = [
       {
         id: "tattoos",
         label: "Nadmerné tetovania a piercingy na viditeľných miestach",
-        description: "Signalizácia impulzivity, traumy alebo príslušnosti k nepriateľským subkultúram.",
+        description:
+          "Richard Cooper argumentuje, že tetovania na viditeľných miestach (krk, ruky, hruď, dekolt) sú indikátormi impulzivity, skrytých tráum alebo snahy o signalizáciu príslušnosti k subkultúram nepriateľským voči tradičnej maskulinite. V manosfére platí neoficiálne pravidlo: 'Čím viac atramentu, tým viac problémov.' Samotné, esteticky umiestnené tetovanie nie je problém – problémom je ich nadmerné množstvo.",
         weight: 3,
       },
       {
         id: "debt",
         label: "Finančná nezodpovednosť a veľké dlhy",
-        description: "Neschopnosť hospodáriť s peniazmi – nízka časová preferencia, riziko parazitizmu.",
+        description:
+          "Neschopnosť narábať s peniazmi a život nad pomery na dlh sú znakmi nízkej časovej preferencie (uprednostňovanie okamžitého uspokojenia nad dlhodobou stabilitou). Pre muža to znamená, že v budúcnosti sa stane nedobrovoľným sponzorom jej finančnej nezodpovednosti, čo podkopáva jeho schopnosť budovať generačné bohatstvo a finančnú slobodu.",
         weight: 3,
       },
       {
         id: "competition",
         label: "Neustála súťaživosť s partnerom",
-        description: "Snaží sa dokazovať, že zarába viac / vie viac / má viac pravdy.",
+        description:
+          "Ak sa žena snaží neustále dokazovať, že zarába viac, vie viac alebo má viac pravdy – ide o signál, že nerešpektuje muža ako prirodzeného lídra. Digitálna verzia: profil s 'Independent Woman / Boss Babe' rétorika. Táto dynamika vedie k permanentným konfliktom a erózii mužskej autority vo vzťahu – žena so súťaživým mindsetom nikdy nedovolí mužovi prevziať vedenie bez boja.",
         weight: 3,
       },
       {
         id: "baby_rabies",
         label: "Baby Rabies – obsesia deťmi a svadbou",
-        description: "Zúfalá snaha o záväzok bez ohľadu na kvalitu vzťahu; muž = nositeľ zdrojov.",
+        description:
+          "Zúfalá snaha o otehotnenie alebo svadbu bez ohľadu na kvalitu vzťahu a dĺžku spoločného spoznávania je znakom, že žena hľadá 'nositeľa zdrojov', nie skutočného partnera. Muž je v tomto scenári vnímaný len ako nástroj na dosiahnutie sociálneho a biologického statusu matky. Typicky sa objavuje u žien v Post-Wall fáze (30+) s intenzívnym biologickým hodinami a klesajúcim SMV.",
         weight: 3,
       },
     ],
