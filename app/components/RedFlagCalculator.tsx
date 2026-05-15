@@ -287,6 +287,7 @@ export default function RedFlagCalculator() {
     }
   });
   const [savedFlash, setSavedFlash] = useState<"" | "saved" | "duplicate">("");
+  const [copyFlash, setCopyFlash] = useState(false);
 
   const persistProfiles = useCallback((updated: SavedProfile[]) => {
     setProfiles(updated);
@@ -351,6 +352,35 @@ export default function RedFlagCalculator() {
   const deleteProfile = useCallback((id: string) => {
     persistProfiles(profiles.filter((p) => p.id !== id));
   }, [profiles, persistProfiles]);
+
+  const copyToClipboard = useCallback(() => {
+    const resolvedName = name.trim() || "Partnerka";
+    const currentScore = CATEGORIES.flatMap((c) => c.flags).reduce(
+      (sum, flag) => sum + (checked[flag.id] ? flag.weight : 0),
+      0
+    );
+    const v = getVerdict(currentScore);
+    const ph = getAgePhase(age);
+    const activeFlags = CATEGORIES.flatMap((c) =>
+      c.flags
+        .filter((f) => checked[f.id])
+        .map((f) => `  [+${f.weight}] ${f.label}`)
+    );
+    const lines = [
+      `■ RED FLAG HODNOTENIE`,
+      `Meno: ${resolvedName}`,
+      `Vek: ${age} r. (${ph.label})`,
+      `Skóre: ${currentScore} / ${MAX_SCORE} (${Math.round((currentScore / MAX_SCORE) * 100)}%)`,
+      `Verdikt: ${v.emoji} ${v.label}`,
+      "",
+      activeFlags.length > 0 ? `Varovné signály (${activeFlags.length}):` : "Varovné signály: Žiadne",
+      ...activeFlags,
+    ];
+    navigator.clipboard.writeText(lines.join("\n")).then(() => {
+      setCopyFlash(true);
+      setTimeout(() => setCopyFlash(false), 2000);
+    });
+  }, [checked, name, age]);
 
   const score = CATEGORIES.flatMap((c) => c.flags).reduce(
     (sum, flag) => sum + (checked[flag.id] ? flag.weight : 0),
@@ -719,6 +749,16 @@ export default function RedFlagCalculator() {
               Resetovať
             </button>
           </div>
+          <button
+            onClick={copyToClipboard}
+            className={`w-full py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              copyFlash
+                ? "bg-zinc-600 text-emerald-400"
+                : "bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white"
+            }`}
+          >
+            {copyFlash ? "✓ Skopírované do schránky" : "📋 Exportovať do schránky"}
+          </button>
         </div>
 
         <p className="text-center text-zinc-700 text-xs pb-4">
