@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 
 interface RedFlag {
   id: string;
@@ -273,10 +273,39 @@ function getVerdict(score: number): {
   };
 }
 
+function parseUrlState() {
+  if (typeof window === "undefined") return null;
+  try {
+    const s = new URLSearchParams(window.location.search).get("s");
+    if (!s) return null;
+    return JSON.parse(decodeURIComponent(escape(atob(s))));
+  } catch {
+    return null;
+  }
+}
+
 export default function RedFlagCalculator() {
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [name, setName] = useState("");
-  const [age, setAge] = useState(24);
+  const [checked, setChecked] = useState<Record<string, boolean>>(() => {
+    const u = parseUrlState();
+    if (u && Array.isArray(u.c)) {
+      const init: Record<string, boolean> = {};
+      (u.c as string[]).forEach((id) => { init[id] = true; });
+      return init;
+    }
+    return {};
+  });
+  const [name, setName] = useState<string>(() => {
+    const u = parseUrlState();
+    return typeof u?.n === "string" ? u.n : "";
+  });
+  const [age, setAge] = useState<number>(() => {
+    const u = parseUrlState();
+    return typeof u?.a === "number" ? u.a : 24;
+  });
+  const [smv, setSmv] = useState<number>(() => {
+    const u = parseUrlState();
+    return typeof u?.smv === "number" ? u.smv : 5;
+  });
   const [profiles, setProfiles] = useState<SavedProfile[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -288,7 +317,22 @@ export default function RedFlagCalculator() {
   });
   const [savedFlash, setSavedFlash] = useState<"" | "saved" | "duplicate">("");
   const [copyFlash, setCopyFlash] = useState(false);
+  const [shareFlash, setShareFlash] = useState(false);
+  const isFirstRender = useRef(true);
 
+  // Sync state to URL
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const activeIds = Object.entries(checked).filter(([, v]) => v).map(([k]) => k);
+    const payload = { n: name, a: age, smv, c: activeIds };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", encoded);
+    history.replaceState(null, "", url.toString());
+  }, [name, age, smv, checked]);
   const persistProfiles = useCallback((updated: SavedProfile[]) => {
     setProfiles(updated);
     localStorage.setItem("rfk_profiles", JSON.stringify(updated));
@@ -371,6 +415,7 @@ export default function RedFlagCalculator() {
       `Meno: ${resolvedName}`,
       `Vek: ${age} r. (${ph.label})`,
       `Skóre: ${currentScore} / ${MAX_SCORE} (${Math.round((currentScore / MAX_SCORE) * 100)}%)`,
+      `SMV (atraktivita): ${smv}/10`,
       `Verdikt: ${v.emoji} ${v.label}`,
       "",
       activeFlags.length > 0 ? `Varovné signály (${activeFlags.length}):` : "Varovné signály: Žiadne",
@@ -380,16 +425,21 @@ export default function RedFlagCalculator() {
       setCopyFlash(true);
       setTimeout(() => setCopyFlash(false), 2000);
     });
-  }, [checked, name, age]);
+  }, [checked, name, age, smv]);
+
+  const copyShareLink = useCallback(() => {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setShareFlash(true);
+      setTimeout(() => setShareFlash(false), 2000);
+    });
+  }, []);
 
   const score = CATEGORIES.flatMap((c) => c.flags).reduce(
     (sum, flag) => sum + (checked[flag.id] ? flag.weight : 0),
     0
   );
 
-  const flagCount = Object.values(checked).filter(Boolean).length;
   const verdict = getVerdict(score);
-  const barWidth = Math.round((score / MAX_SCORE) * 100);
   const phase = getAgePhase(age);
 
   const topFlags = CATEGORIES.flatMap((c) =>
@@ -407,6 +457,7 @@ export default function RedFlagCalculator() {
     setChecked({});
     setName("");
     setAge(24);
+    setSmv(5);
   };
 
   return (
@@ -520,38 +571,32 @@ export default function RedFlagCalculator() {
               </p>
             </div>
           </div>
-        </div>
-        <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-zinc-400 text-sm font-medium">
-              Celkové skóre
-            </span>
-            <span className={`text-2xl font-bold ${verdict.color}`}>
-              {score} / {MAX_SCORE}
-            </span>
-          </div>
-          <div className="w-full bg-zinc-800 rounded-full h-3 overflow-hidden">
-            <div
-              className={`h-3 rounded-full transition-all duration-500 ${verdict.barColor}`}
-              style={{ width: `${barWidth}%` }}
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-lg">{verdict.emoji}</span>
-            <div>
-              <span className={`font-semibold text-sm ${verdict.color}`}>
-                {verdict.label}
-              </span>
-              <p className="text-zinc-500 text-xs">{verdict.sublabel}</p>
+
+          {/* SMV slider */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-zinc-400 text-xs font-medium uppercase tracking-wider">
+                SMV – Fyzická atraktivita
+              </label>
+              <span className={`text-sm font-bold ${
+                smv >= 8 ? "text-emerald-400" :
+                smv >= 6 ? "text-yellow-400" :
+                smv >= 4 ? "text-orange-400" : "text-red-400"
+              }`}>{smv} / 10</span>
             </div>
-            <span className="ml-auto text-zinc-600 text-xs">
-              {flagCount}{" "}
-              {flagCount === 1
-                ? "signál"
-                : flagCount >= 2 && flagCount <= 4
-                ? "signály"
-                : "signálov"}
-            </span>
+            <input
+              type="range"
+              min={1}
+              max={10}
+              value={smv}
+              onChange={(e) => setSmv(Number(e.target.value))}
+              className="w-full accent-red-500 cursor-pointer"
+            />
+            <div className="flex justify-between text-zinc-600 text-xs">
+              <span>1 – Žiadna</span>
+              <span>5 – Priemerná</span>
+              <span>10 – Top</span>
+            </div>
           </div>
         </div>
 
@@ -653,6 +698,13 @@ export default function RedFlagCalculator() {
               <p className="text-zinc-400 text-sm mt-1">{verdict.sublabel}</p>
               <p className={`text-xs mt-1 font-medium ${phase.color}`}>
                 Fáza: {phase.label} ({age} r.) – {phase.riskNote}
+              </p>
+              <p className={`text-xs mt-0.5 font-medium ${
+                smv >= 8 ? "text-emerald-400" :
+                smv >= 6 ? "text-yellow-400" :
+                smv >= 4 ? "text-orange-400" : "text-red-400"
+              }`}>
+                SMV: {smv}/10 – {smv >= 8 ? "Vysoká atraktivita" : smv >= 6 ? "Nadpriemerná" : smv >= 4 ? "Priemerná" : "Podpriemerná"}
               </p>
             </div>
           </div>
@@ -758,6 +810,16 @@ export default function RedFlagCalculator() {
             }`}
           >
             {copyFlash ? "✓ Skopírované do schránky" : "📋 Exportovať do schránky"}
+          </button>
+          <button
+            onClick={copyShareLink}
+            className={`w-full py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              shareFlash
+                ? "bg-zinc-600 text-emerald-400"
+                : "bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white"
+            }`}
+          >
+            {shareFlash ? "✓ Link skopírovaný" : "🔗 Zdieľať link"}
           </button>
         </div>
 
