@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useCallback } from "react";
 
 interface RedFlag {
   id: string;
@@ -28,6 +28,17 @@ interface AgePhase {
   borderColor: string;
   note: string;
   riskNote: string;
+}
+
+interface SavedProfile {
+  id: string;
+  name: string;
+  age: number;
+  checked: Record<string, boolean>;
+  score: number;
+  verdictLabel: string;
+  verdictEmoji: string;
+  savedAt: number;
 }
 
 function getAgePhase(age: number): AgePhase {
@@ -266,14 +277,84 @@ export default function RedFlagCalculator() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [name, setName] = useState("");
   const [age, setAge] = useState(24);
+  const [profiles, setProfiles] = useState<SavedProfile[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = localStorage.getItem("rfk_profiles");
+      return raw ? (JSON.parse(raw) as SavedProfile[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [savedFlash, setSavedFlash] = useState<"" | "saved" | "duplicate">("");
 
-  const score = useMemo(
-    () =>
-      CATEGORIES.flatMap((c) => c.flags).reduce(
-        (sum, flag) => sum + (checked[flag.id] ? flag.weight : 0),
-        0
-      ),
-    [checked]
+  const persistProfiles = useCallback((updated: SavedProfile[]) => {
+    setProfiles(updated);
+    localStorage.setItem("rfk_profiles", JSON.stringify(updated));
+  }, []);
+
+  const saveProfile = useCallback(() => {
+    const resolvedName = name.trim() || "Partnerka";
+    const checkedKeys = JSON.stringify(
+      Object.fromEntries(
+        Object.entries(checked)
+          .filter(([, v]) => v)
+          .sort(([a], [b]) => a.localeCompare(b))
+      )
+    );
+
+    const isDuplicate = profiles.some((p) => {
+      const pKeys = JSON.stringify(
+        Object.fromEntries(
+          Object.entries(p.checked)
+            .filter(([, v]) => v)
+            .sort(([a], [b]) => a.localeCompare(b))
+        )
+      );
+      return p.name === resolvedName && p.age === age && pKeys === checkedKeys;
+    });
+
+    if (isDuplicate) {
+      setSavedFlash("duplicate");
+      setTimeout(() => setSavedFlash(""), 2000);
+      return;
+    }
+
+    const now = new Date().getTime();
+    const currentScore = CATEGORIES.flatMap((c) => c.flags).reduce(
+      (sum, flag) => sum + (checked[flag.id] ? flag.weight : 0),
+      0
+    );
+    const v = getVerdict(currentScore);
+    const newProfile: SavedProfile = {
+      id: String(now),
+      name: resolvedName,
+      age,
+      checked,
+      score: currentScore,
+      verdictLabel: v.label,
+      verdictEmoji: v.emoji,
+      savedAt: now,
+    };
+    persistProfiles([newProfile, ...profiles]);
+    setSavedFlash("saved");
+    setTimeout(() => setSavedFlash(""), 2000);
+  }, [checked, name, age, profiles, persistProfiles]);
+
+  const loadProfile = useCallback((p: SavedProfile) => {
+    setName(p.name);
+    setAge(p.age);
+    setChecked(p.checked);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const deleteProfile = useCallback((id: string) => {
+    persistProfiles(profiles.filter((p) => p.id !== id));
+  }, [profiles, persistProfiles]);
+
+  const score = CATEGORIES.flatMap((c) => c.flags).reduce(
+    (sum, flag) => sum + (checked[flag.id] ? flag.weight : 0),
+    0
   );
 
   const flagCount = Object.values(checked).filter(Boolean).length;
@@ -281,14 +362,11 @@ export default function RedFlagCalculator() {
   const barWidth = Math.round((score / MAX_SCORE) * 100);
   const phase = getAgePhase(age);
 
-  // Top contributing flags sorted by weight descending
-  const topFlags = useMemo(() => {
-    return CATEGORIES.flatMap((c) =>
-      c.flags
-        .filter((f) => checked[f.id])
-        .map((f) => ({ ...f, categoryColor: c.color, categoryLevel: c.level }))
-    ).sort((a, b) => b.weight - a.weight);
-  }, [checked]);
+  const topFlags = CATEGORIES.flatMap((c) =>
+    c.flags
+      .filter((f) => checked[f.id])
+      .map((f) => ({ ...f, categoryColor: c.color, categoryLevel: c.level }))
+  ).sort((a, b) => b.weight - a.weight);
 
   const displayName = name.trim() || "Partnerka";
 
@@ -314,6 +392,46 @@ export default function RedFlagCalculator() {
             sa aktualizuje v reálnom čase.
           </p>
         </div>
+
+        {/* Saved profiles panel */}
+        {profiles.length > 0 && (
+          <div className="bg-zinc-900 rounded-2xl border border-zinc-800 overflow-hidden">
+            <div className="px-5 py-3 border-b border-zinc-800 flex items-center justify-between">
+              <span className="text-zinc-300 text-sm font-semibold">Uložené profily</span>
+              <span className="text-xs text-zinc-600 bg-zinc-800 px-2 py-0.5 rounded-full font-medium">
+                {profiles.length}
+              </span>
+            </div>
+            <div className="divide-y divide-zinc-800/50">
+              {profiles.map((p) => {
+                const pct = Math.round((p.score / MAX_SCORE) * 100);
+                return (
+                  <div key={p.id} className="flex items-center gap-3 px-5 py-3">
+                    <span className="text-xl shrink-0">{p.verdictEmoji}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-white text-sm font-medium truncate">{p.name}</p>
+                      <p className="text-zinc-500 text-xs">
+                        {p.age} r. · {p.score}/{MAX_SCORE} ({pct}%) · {p.verdictLabel}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => loadProfile(p)}
+                      className="text-xs px-3 py-1.5 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-zinc-200 transition-colors cursor-pointer shrink-0"
+                    >
+                      Načítať
+                    </button>
+                    <button
+                      onClick={() => deleteProfile(p.id)}
+                      className="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-red-900/60 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer shrink-0"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Name + Age inputs */}
         <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-5 space-y-5">
@@ -373,8 +491,6 @@ export default function RedFlagCalculator() {
             </div>
           </div>
         </div>
-
-        {/* Live score bar */}
         <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-zinc-400 text-sm font-medium">
@@ -579,12 +695,30 @@ export default function RedFlagCalculator() {
             })}
           </div>
 
-          <button
-            onClick={reset}
-            className="w-full mt-2 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-sm font-medium transition-colors cursor-pointer"
-          >
-            Resetovať kalkulačku
-          </button>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={saveProfile}
+              className={`py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                savedFlash === "saved"
+                  ? "bg-emerald-700 text-white"
+                  : savedFlash === "duplicate"
+                  ? "bg-zinc-600 text-zinc-300 cursor-not-allowed"
+                  : "bg-red-700 hover:bg-red-600 text-white"
+              }`}
+            >
+              {savedFlash === "saved"
+                ? "✓ Uložený"
+                : savedFlash === "duplicate"
+                ? "⚠ Už existuje"
+                : "Uložiť profil"}
+            </button>
+            <button
+              onClick={reset}
+              className="py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-sm font-medium transition-colors cursor-pointer"
+            >
+              Resetovať
+            </button>
+          </div>
         </div>
 
         <p className="text-center text-zinc-700 text-xs pb-4">
